@@ -1,10 +1,10 @@
 # AGENTS.md
 
-Repository-wide engineering instructions for Paper Copilot. Keep this file to
-stable, repository-specific working rules. Active tasks belong in `TASKS.md`,
-their resumable state in `STATUS.md`, architecture in
-`ARCHITECTURE.md`, experiment links in `docs/design/experiment_index.md`, and
-detailed decisions in `docs/design/`.
+Repository-wide engineering instructions for Paper Copilot.
+
+## 理解语音输入
+
+用户常用语音转文字。遇到同音错字、断句异常或前后不连贯时，结合上下文和项目术语理解原意。意思明确就直接处理。若不同理解会改变操作对象、范围或授权，先简短确认。保留明确的否定和限制条件。
 
 ## Operating priorities
 
@@ -19,28 +19,23 @@ detailed decisions in `docs/design/`.
 5. Review, diagnosis, and status requests are read-only unless implementation
    is also requested.
 
-## Sources of truth
+## Read only what the task needs
 
-- `TASKS.md`: all active, unfinished tasks. It may contain more than one task;
-  remove completed tasks and preserve or update unfinished tasks.
-- `STATUS.md`: the latest cross-session handoff state for the active tasks.
-- `ARCHITECTURE.md`: product surfaces, ownership, dependencies, storage, and
-  model/context policy.
-- `pyproject.toml`: Python version, dependencies, Ruff, mypy, and pytest policy.
-- Existing code: concrete interfaces and established local patterns.
+Choose by filename first. Follow links only for missing details.
+
+- Known task → open its topic file in `docs/handoff/` directly.
+- Choose unfinished work → `TASKS.md`. Resume the last priority → `STATUS.md`.
+- Architecture and boundaries → relevant sections of `ARCHITECTURE.md`.
+  Detailed decisions → matching topic in `docs/design/`.
+- Find an experiment → `docs/design/experiment_index.md`.
+- Maintain documentation or handoffs → `docs/documentation_maintenance.md`.
+- Create or update experiment artifacts → `docs/experiment_artifact_placement.md`.
+- Python version, dependencies and tooling policy → `pyproject.toml`.
+- Concrete interfaces and local patterns → existing code.
 
 Do not copy volatile status, experiment results, prices, model inventories, or
 tool counts into this file. When documentation and code disagree, report the
 mismatch rather than choosing silently.
-
-## Cross-session status
-
-At the start of continued work, read `TASKS.md` and `STATUS.md` before inspecting
-task-specific artifacts. When the user says "更新当前状态到文档", overwrite
-`STATUS.md` with the latest verified state, next action, constraints, blockers,
-worktree facts, and artifact links needed to resume. Do not append a diary or
-copy full experiment reports into it. Detailed results remain in their designed
-artifact directories and are linked through the experiment index.
 
 ## Codex-first Agent infrastructure
 
@@ -63,7 +58,7 @@ A Paper Copilot-specific mechanism requires all of the following:
 
 Before changing code:
 
-1. Read the active tasks, current status, and affected architecture sections.
+1. Read the relevant task handoff, if any, and the affected architecture sections.
 2. Inspect every directly involved module and relevant existing test.
 3. Check the worktree and preserve unrelated changes.
 4. Propose a short plan and wait for confirmation when the change introduces a
@@ -118,35 +113,6 @@ definition-of-done items.
 - Local tools remain least-privileged. New writes, arbitrary paths, command
   execution, network access, or external side effects require an approved
   capability and authorization boundary.
-
-## Experiment artifact placement
-
-Keep each experiment as one flat, current-result directory. Public protocol
-files and private labels/results remain separated:
-
-- Public `eval/experiments/<name>/`: frozen rubric, runner/config scripts,
-  protocol patches, and an `experiment.md` entry. Do not store labels, raw
-  answers, credentials, or private run artifacts here.
-- Private
-  `/Users/a123/paper-copilot-eval-private/multi-thesis-v1/experiments/<name>/`:
-  `experiment.md`, `queries.md`, private `labels.yaml`, rubric and metric
-  definitions, one current `scores.yaml`, and `evidence.yaml`.
-- Store aggregate and item-level adjudication together in `scores.yaml`; do not
-  create `scorecards/`, `_audit/`, per-round subdirectories, or copied raw
-  answer/log trees inside an experiment directory.
-- `evidence.yaml` points to the authoritative native run, answer, session, job,
-  and trace paths and records hashes when available. Never rewrite or delete
-  those original artifacts.
-- A formal rerun of the same frozen query, labels, rubric, system configuration,
-  and model replaces the current `scores.yaml` values and `evidence.yaml`
-  pointers. Do not retain prior-round values in the experiment directory.
-- Replicates required by one formal run remain together as the current result.
-  A material query, label, rubric, model, system, or configuration change is a
-  new experiment directory rather than another round of the old experiment.
-- Keep official blind scores separate from non-blind diagnostic scores in
-  `scores.yaml`; label each entry's status explicitly.
-- Add one entry per experiment to `docs/design/experiment_index.md`; the index
-  holds entry points only, not scores or conclusions.
 
 ## LLM and evaluation
 

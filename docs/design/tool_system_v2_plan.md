@@ -1,9 +1,6 @@
 # Paper Copilot 工具系统 v2 计划
 
-状态：三套目标系统单次四轮均已完成并形成 Gold revision 2 工作评分；下一步转入同模型 Agent 差距根因研究
-日期：2026-07-30
-文档职责：只记录方向、阶段、决策门和 Definition of Done。工具契约、源码映射、实验
-明细和历史过程保存在第 9 节链接的专项文档中，不在本计划重复。
+2026-07-30 的设计计划。历史实现见[工具系统 v2 历史实现与阶段记录](tool_system_v2_implementation_history.md)，Query 1 验证见[工具系统 v2 Query 1 页面证据验证结果](tool_system_v2_query1_page_evidence_results.md)。
 
 ## 1. 目标与边界
 
@@ -28,107 +25,6 @@
 - benchmark 专用作者、标题、方法、答案或关键词；
 - SwiftUI 重写 Python Core；
 - 在冻结评测通过前删除旧实现。
-
-## 2. 当前实现
-
-当前模型可见工具表面已切换为：
-
-| 工具 | 当前职责 | 状态 |
-|---|---|---|
-| `library_exec` | 在授权论文库和只读缓存上批量搜索、读取带页边界文本 | 已实施 |
-| `inspect_page` | 检查一张明确 PDF 页面或区域 | 已实施 |
-| `library_edit` | 执行授权论文库中的用户可见写操作 | 已实施 |
-
-Runtime preflight 只建立授权论文 inventory；`library_exec` 通过窄化 `paper read/search`
-命令按模型当前任务所需自动生成和读取 cache。模型只读取命令返回的页文本，实际命令输出
-随完整会话历史保留，不再使用模型可见的文本页面专用工具。
-
-旧 `read_paper`、`paper_search`、query/compare/related、专用方案编排工具、
-`library_files` 和 `notes_patch` 已从模型工具表面移除。
-
-当前架构真源是 `ARCHITECTURE.md`。本计划中的候选接口只有在实施并验收后才能写入
-架构文档。
-
-## 3. 已完成阶段
-
-| Slice | 结果 | 详细依据 |
-|---|---|---|
-| 0 计划冻结 | 已完成 | 本计划与 Git 历史 |
-| 1 内容寻址 TXT 缓存 | 已完成 | 14 篇、1169 页首次生成 4.211 秒；二次 14/14 命中 83 ms |
-| 2 `library_exec` | 已完成 | `library_exec_codex_source_mapping.md` |
-| 3 论文研究 Skill | 已完成 | `agent_infrastructure_codex_source_mapping.md` |
-| 4 `inspect_page` | 已完成 | `agent_infrastructure_codex_source_mapping.md` |
-| 5 `paper_set` | 历史兼容，不再模型可见 | `paper_set_codex_source_mapping.md` |
-| 6 公开工具切换 | 已切换为按能力暴露的统一 registry；当前最多五工具；快速测试 45/45 通过 | `agent_infrastructure_codex_source_mapping.md` |
-| 7 冻结评测 | 三套目标系统单次四轮均完成并形成工作评分；独立复核已取消，结果仅作诊断输入 | `codex_multi_thesis_blind_experiment_plan.md` |
-| 8 删除旧实现 | 未开始 | 仅在 Slice 7 通过并获确认后执行 |
-
-已完成的底层能力包括：
-
-- 以 PDF SHA-256、提取器版本和参数标识跨会话缓存；
-- 固定逻辑 workspace、过滤环境、无网络 sandbox、deadline 和输出预算；
-- 缓存 preflight、原子发布、revision 和并发去重；
-- Skill catalog 常驻，正文由 `load_skill` 首次按需注入，compaction 保留已加载版本；
-- `inspect_page` 的模型能力检查和页级渲染；
-- `paper_set` 的 append-only 事件、集合快照、stale 检查和恢复；
-- session tool call 与 lifecycle trace 的 call ID 对齐。
-
-## 4. Query 1 结论
-
-旧实现的冻结 Query 1 正常 `end_turn`，但页面证据合同未通过：
-
-| 指标 | 结果 |
-|---|---:|
-| Preflight | 14/14 成功，0 失败，309 ms |
-| 模型工具调用 | 113 |
-| `library_exec` | 84 |
-| `paper_set` | 29 |
-| Lifecycle trace | 113 started / 99 completed / 14 failed |
-| LLM 调用 | 23 |
-| 总耗时 | 约 280 秒 |
-| 费用 | 约 ¥0.161 |
-
-关键失败：
-
-- 14 次 `paper_set` 调用因 evidence ref 缺少外层 `[]` 失败后重试；
-- 3 次 `library_exec` 非零退出；
-- 没有调用 `paper read` 或 `inspect_page`；
-- 模型以 approximate pages 使 `paper_set` 显示 14/14 complete；
-- 最终 14 个引用均使用 8 位短 hash，不符合完整 SHA-256 合同；
-- `heuristic_v1` 仍错误报告 evidence coverage 1.0；
-- 与旧版 Query 1 的 103 次调用相比增加 10 次。
-
-session 与 trace 的 113 个 started call ID 完全一致。此前将 99 个 completed 误认为全部
-lifecycle 调用的结论已纠正，trace 修复不属于下一 slice。
-
-权威产物：
-
-- `/Users/a123/.paper-copilot/jobs/job-20260728T124406-7645b6c00e/attempts/1/trace.jsonl`
-- `/Users/a123/.paper-copilot/papers/paper-copilot-job-20260728T124406-7645b6c00e-attempt-1/session.jsonl`
-- `/Users/a123/.paper-copilot/papers/paper-copilot-job-20260728T124406-7645b6c00e-attempt-1/research-report.md`
-
-最后一个路径以实际 job 目录为准；专项实验文档保存完整统计和纠正记录。
-
-修订后的冻结 Query 1 已通过：
-
-| 指标 | 结果 |
-|---|---:|
-| Runtime 论文准备 | 14/14 |
-| 不同观察页面 | 46 |
-| `library_exec` | 12 |
-| `read_page` | 74 |
-| 有效引用 | 28 |
-| active-set 引用覆盖率 | 1.0 |
-| LLM 调用 | 33 |
-| 总耗时 | 209.5 秒 |
-| 费用 | ¥0.19964604 |
-
-## 5. 已撤下的持续排除工具
-
-曾为运行冻结 Query 2 增加最小 `update_research_scope`。Codex 四轮基线没有发生
-`constraint_memory_failure`，Paper Copilot 实跑又确认模型可能不调用该工具，因此它
-不是由基线失败支持的有效改造，现已从工具表面、Runtime 恢复和上下文注入中删除。
-历史 session 事件保持 append-only，仅作为原始实验记录。
 
 ## 6. 页面证据 slice
 
@@ -214,38 +110,8 @@ block-and-continue 结构，但没有 PDF 页证据、论文集合或 Markdown �
 
 ## 8. Slice 7 冻结评测
 
-三套目标系统已分别在全新连续会话中完成单次四轮运行，并按 Gold revision 2 形成
-工作评分。正式冻结仍遵循以下要求：
-
-1. 使用冻结的 14 篇论文、四轮 query 和私有 Gold；
-2. 先按同一 Gold 生成新的 Codex CLI JSONL v2 基线报告；
-3. 同一配置至少重复三次，保存完整 session、job 和 trace；
-4. 报告中位数、最差结果及全部 failure、partial、unverifiable 字段；
-5. 比较质量、集合召回、约束保持、页级引用、工具调用、token、费用和耗时；
-6. 执行经确认的工具消融；
-7. 不使用模型自报替代权威 trace。
-
-Codex 基线已经按 Gold revision 2 重新评分。当前结果只有一次运行，尚未满足第 3–4
-项的重复实验要求。用户已取消独立评分复核，因此这些分数不冻结为统计意义上的正式
-结果，只作为下一阶段 Agent 根因诊断的描述性输入。当前不沿用已删除的旧桌面端分数，
-也不根据 v2 输出修改 Gold。
+按[多论文盲测协议](codex_multi_thesis_blind_experiment_protocol.md)执行。该阶段要求同一配置至少重复三次，报告中位数、最差结果及全部失败或不可核验项，并执行经确认的消融。运行结果见[2026-07-30 记录](multi_thesis_blind_run_2026_07_30_results.md)。
 
 Slice 7 通过后，另行确认 Slice 8，才可删除旧工具和只服务旧流程的实现。
 
-## 9. 专项文档索引
-
-| 文档 | 职责 |
-|---|---|
-| `ARCHITECTURE.md` | 当前已实现架构和模块边界 |
-| `TASKS.md` | 当前状态、下一动作和工作纪律 |
-| `docs/design/library_exec_codex_source_mapping.md` | 命令执行、sandbox、审批和 trace |
-| `docs/design/agent_infrastructure_codex_source_mapping.md` | 已实施 Skill、页面视觉和公开工具基础设施 |
-| `docs/design/paper_set_codex_source_mapping.md` | 历史集合工具及兼容事件 |
-| `docs/design/runtime_research_evidence_codex_source_mapping.md` | 当前 `read_page`、Runtime evidence 和 Query 1 完成合同 |
-| `docs/design/codex_multi_thesis_blind_experiment_plan.md` | 冻结实验、指标和运行记录 |
-
-## 10. 下一步
-
-对照同一 DeepSeek V4 Pro 在 Codex CLI 与 Paper Copilot 中的既有模型请求、上下文、
-工具反馈和权威 trace，定位 T02 UDA 误判、T03 复核遗漏和 T04 单元格不可追溯的首个
-分叉点。先形成源码支持的根因表和最小消融建议，不重跑模型、不修改实现、不删除旧代码。
+后续根因分析见[同模型 Agent 差距研究](codex_paper_copilot_agent_gap_investigation.md)。

@@ -14,16 +14,8 @@
 - [Codex CLI + DeepSeek vs Paper Copilot + DeepSeek formula OCR](../../eval/experiments/codex-vs-pc-deepseek-formula-ocr/experiment.md)
 - [Codex CLI + DeepSeek vs Paper Copilot + DeepSeek font repair and formula OCR](../../eval/experiments/codex-vs-pc-deepseek-font-repair-ocr-v2/experiment.md)
 
-## Shared plans and source mappings
-
-- [Multi-thesis blind experiment plan](codex_multi_thesis_blind_experiment_plan.md)
-- [Codex and Paper Copilot Agent gap investigation](codex_paper_copilot_agent_gap_investigation.md)
-- [Runtime research evidence source mapping](runtime_research_evidence_codex_source_mapping.md)
-
 ## Private experiment root
 
 `/Users/a123/paper-copilot-eval-private/multi-thesis-v1/experiments/`
 
-这里的每个实验与仓库目录同名，只保存当前实验定义、最新评分和证据索引。模型回答、
-session、job 与完整 trace 保留在各自原生目录，由 `evidence.yaml` 指向。相同实验重跑时
-覆盖当前评分与索引；协议或配置发生实质变化时建立新的实验目录。
+2026-08 迁移前的归档入口为私有根目录下的 `legacy_experiment_artifacts/`。当前各实验的原始 run、session、job 和 trace 路径见对应的 `evidence.yaml`。
