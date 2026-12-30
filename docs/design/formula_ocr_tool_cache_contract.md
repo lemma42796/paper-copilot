@@ -2,7 +2,7 @@
 
 ## Tool contract
 
-Formula OCR guidance lives in the separate `formula-ocr` Skill. The general
+The [formula-ocr Skill](../../src/paper_copilot/agents/skills/formula-ocr/SKILL.md) defines the workflow. The general
 `research-papers` Skill describes formula evidence limits but contains no OCR
 workflow. The specialized Skill may be loaded only when the user asks to explain
 or verify a specific formula, or the current task genuinely depends on exact
@@ -48,16 +48,29 @@ Helper owns a one-hour idle timeout so its substantially larger model memory is
 released even while the main Runtime remains open.
 
 The `recognize` result contains candidate LaTeX, a `candidate_id`, page, region,
-PDF and render hashes, model identity,
-and explicit unverified warnings. It never presents OCR output as mathematical
-ground truth or invents confidence. Recognition never changes the cache. Every
-recognize request that reaches Helper inference is charged to both
-`PDF + page + normalized formula_ref` in the conversation session immediately before
-OCR begins. Invalid render preflight does not consume an attempt; a Helper failure does.
-The fourth attempt for the same
-formula is rejected; `accept` is not charged. After the model inspects the candidate, it may
-adjust the crop and retry up to that limit, or call `accept` with the frozen
-`candidate_id`.
+PDF and render hashes, model identity, and an explicit warning that the output
+is unverified. Recognition does not change the cache.
+
+## Attempt limits
+
+Immediately before calling the Helper, the Runtime appends a
+`formula.ocr/recognize_attempt` session event keyed by `paper_id`, physical page,
+and `formula_ref` after case folding and whitespace normalization. The Skill
+describes a per-task limit, while [the counter](../../src/paper_copilot/agents/paper_copilot.py)
+reads all matching events across turns in the same conversation session.
+Failed render preflight and `accept` do not count. A Helper failure consumes
+an attempt. The fourth attempt is rejected.
+
+## Acceptance and cache publication
+
+After inspecting the candidate, the model may adjust the crop and retry within
+the limit, or call `accept` with the frozen `candidate_id`.
+
+The schema allows a validated `refined_latex`, but the production Skill requires
+the model to omit it. The crop must support the entire raw candidate. The model
+must not rewrite the formula to fix spacing,
+delimiters, notation or stray text. If the candidate remains unreliable, report
+the uncertainty without accepting it.
 
 Acceptance rechecks the PDF, then appends a record containing PDF-bound page, region,
 `formula_ref`, LaTeX, model and evidence hashes to `formulas.jsonl` in a new cache
@@ -65,8 +78,9 @@ revision. `layout.txt` is copied unchanged. The revision is atomically published
 superseded revisions for the same cache key are deleted. Page read and search append the
 accepted formulas for that page as a separate model-visible section with
 `verified=false`.
+
 Candidates are held only in the current Runtime process. If that process exits before
-`accept`, the model must run `recognize` again; an unaccepted candidate is never written
+`accept`, the model must run `recognize` again. An unaccepted candidate is never written
 to the persistent cache.
 When geometry exploration cannot establish a bounded region, the model must report the
 gap rather than sending a whole page to a formula-only recognizer.

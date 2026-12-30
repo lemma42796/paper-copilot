@@ -60,7 +60,7 @@ occurrence，partial 按 0.5 计。该口径主要评价具体方法细节，与
 因此新结果不支持 PC 回答质量高于 Codex 桥接组。汇总和逐项评分合并保存在：
 
 ```text
-/Users/a123/paper-copilot-eval-private/multi-thesis-v1/experiments/codex-vs-pc-v4flash/scores.yaml
+<private-eval-root>/multi-thesis-v1/experiments/codex-vs-pc-v4flash/scores.yaml
 ```
 
 揭盲后的 trace 合规审计确认六组都有正文/PDF 或 `layout.txt` 内容读取，未发现网络命令；
@@ -116,7 +116,7 @@ weighted 均为 96.56%。
 实验目录前缀：
 
 ```text
-/Users/a123/paper-copilot-eval-private/multi-thesis-v1/runs/codex-v4flash-chat-adapter-v2-t01-20260801T*
+<private-eval-root>/multi-thesis-v1/runs/codex-v4flash-chat-adapter-v2-t01-20260801T*
 ```
 
 严格 adapter 逐步暴露了五类协议语义差异：
@@ -143,7 +143,7 @@ history ordering 和流式终态的语义转换。最终 Chat 运行仍有 45 �
 原生基础指令运行：
 
 ```text
-/Users/a123/paper-copilot-eval-private/multi-thesis-v1/runs/codex-deepseek-cli-v4-flash/t01-only-20260801T143253Z/
+<private-eval-root>/multi-thesis-v1/runs/codex-deepseek-cli-v4-flash/<run>/
 ```
 
 T01 完成，30 次工具调用、505,315 total tokens、188 秒。该 conversation 后续还执行了
@@ -152,7 +152,7 @@ T02，但本表只使用 T01 增量；T02 不进入本轮 T01 对照。
 最小基础指令运行：
 
 ```text
-/Users/a123/paper-copilot-eval-private/multi-thesis-v1/runs/codex-deepseek-cli-v4-flash/min-base-t01-manual-20260801/
+<private-eval-root>/multi-thesis-v1/runs/codex-deepseek-cli-v4-flash/<run>/
 ```
 
 base instructions 被替换为 155 characters 的最小文本，Paper Copilot `AGENTS.md` 未
@@ -169,7 +169,7 @@ B/C；它们适合判断“只替换 base instructions 是否足够”，不适�
 ## 3. Paper Copilot T01 复跑
 
 ```text
-/Users/a123/paper-copilot-eval-private/multi-thesis-v1/runs/paper-copilot-v4-flash-current-max/t01-repeat-pc-v4flash-20260801T121327Z/
+<private-eval-root>/multi-thesis-v1/runs/paper-copilot-v4-flash-current-max/<run>/
 ```
 
 配置为 V4 Flash/max、纯文本输入、Skill v16 和当前 Paper Copilot Runtime。运行正常
@@ -189,13 +189,13 @@ instructions、工具结果协议和 Runtime orchestration，不能单独说明�
 B：
 
 ```text
-/Users/a123/paper-copilot-eval-private/multi-thesis-v1/runs/codex-v4flash-responses-library-b-query1/20260801T155947Z-lane-b-bf148301-27f9-42d0-8fbf-16cc7868d077/
+<private-eval-root>/multi-thesis-v1/runs/codex-v4flash-responses-library-b-query1/<run>/
 ```
 
 C：
 
 ```text
-/Users/a123/paper-copilot-eval-private/multi-thesis-v1/runs/codex-v4flash-responses-library-c-query1/20260801T161359Z-lane-c-671ee6bf-e2a7-4d2b-b9c2-829b7869a598/
+<private-eval-root>/multi-thesis-v1/runs/codex-v4flash-responses-library-c-query1/<run>/
 ```
 
 两组都由独立 Terminal 启动，使用 fresh `CODEX_HOME`，设置
@@ -221,7 +221,7 @@ C 仍发生 4 个失败后自行修正的命令和一次约 10 秒的全局查�
 ## 5. Codex 原生动态 Skill 桥接诊断
 
 ```text
-/Users/a123/paper-copilot-eval-private/multi-thesis-v1/runs/codex-v4flash-native-skill-query1/20260803T102855Z-8c451575-0b8c-4321-bc04-7fc9dc583e4f/
+<private-eval-root>/multi-thesis-v1/runs/codex-v4flash-native-skill-query1/<run>/
 ```
 
 D 使用全新 Codex thread、V4 Flash/max、纯文本输入、原始 14 篇 PDF、通用
@@ -246,7 +246,7 @@ E 进一步把 PC 的 catalog + `load_skill` 交付方式接入 C 的 Codex Runt
 当前 Paper Copilot Skill v16；同一 MCP 进程只允许首次加载返回完整指令。正式运行目录：
 
 ```text
-/Users/a123/paper-copilot-eval-private/multi-thesis-v1/runs/codex-v4flash-responses-library-e-query1/20260803T144642Z-lane-e-c7657487-e8c8-4547-b8b2-b5245556acb8/
+<private-eval-root>/multi-thesis-v1/runs/codex-v4flash-responses-library-e-query1/<run>/
 ```
 
 fresh `CODEX_HOME`、唯一 UTC 目录、无 smoke、无自动重试。native rollout 确认
@@ -266,12 +266,12 @@ PC 质量优势的原因”。
 旧四轮 direct run：
 
 ```text
-/Users/a123/paper-copilot-eval-private/multi-thesis-v1/runs/codex-deepseek-cli-v4-flash/formal-single-20260731T163926Z/
+<private-eval-root>/multi-thesis-v1/runs/codex-deepseek-cli-v4-flash/<run>/
 ```
 
 它完成了 T01-T04，并保留 144 次 `exec_command`、10,617,376 formal total tokens 和
 Gold revision 2 工作评分。但 native rollout 显示该 session 来自 Codex Desktop；T03
-前出现 `thread_settings_applied`，cwd 切换为 `/Users/a123/code/paper-copilot`，随后完整
+前出现 `thread_settings_applied`，cwd 切换为 `<project-root>`，随后完整
 Paper Copilot `AGENTS.md` 进入用户上下文。因此：
 
 - 这不是 V4 Flash 凭空猜出本地路径，也不是 Paper Copilot Skill 被 Codex 正常加载；
@@ -330,4 +330,4 @@ eval/experiments/codex-vs-pc-v4flash/launch.sh b /absolute/private/runs
 
 将 `b` 改为 `c` 可运行静态 Skill 指令组。当前评分与原始证据索引通过以下私有入口访问：
 
-`/Users/a123/paper-copilot-eval-private/multi-thesis-v1/experiments/codex-vs-pc-v4flash/`
+`<private-eval-root>/multi-thesis-v1/experiments/codex-vs-pc-v4flash/`

@@ -62,8 +62,9 @@ development. The model-visible `recognize_formula` tool is exposed only when:
 - the PDF library is available; and
 - the optional helper is installed and executable.
 
-Image-capable models continue to receive `inspect_page` instead, keeping the
-maximum model-visible research tool count unchanged.
+Image-capable models receive `inspect_page`. The
+[research tool list](../architecture/research_agent_tools_and_page_evidence.md)
+describes how the Runtime selects the tools for each model.
 
 See the [Formula OCR tool and cache contract](formula_ocr_tool_cache_contract.md) and the [localization and cache validation record](formula_ocr_localization_cache_validation.md).
 
@@ -76,9 +77,8 @@ using the supplied local model directory. The manifest, Runtime `1.1.0`, and
 `PP-FormulaNet_plus-M-1.0.0` model archive are now published at the pinned
 [`formula-ocr-v1`](https://github.com/lemma42796/paper-copilot/releases/tag/formula-ocr-v1)
 URL. The public manifest URLs, byte lengths, and SHA-256 values match the GitHub
-Release assets. A fresh Settings download, installation, activation, and first
-recognition from these public assets remain unverified. The current archives are
-ad-hoc signed development artifacts; Developer ID signing and notarization would
+Release assets. These archives are ad-hoc signed development artifacts.
+Developer ID signing and notarization would
 still be required for a Gatekeeper-trusted production distribution.
 
 The ARM64 build requires LLVM `libomp`. The script locates Homebrew's `libomp`

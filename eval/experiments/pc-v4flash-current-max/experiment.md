@@ -8,7 +8,7 @@ Query 1–4 上的最新单系统重跑。四轮位于同一连续会话，全�
 
 私有实验目录：
 
-`/Users/a123/paper-copilot-eval-private/multi-thesis-v1/experiments/pc-v4flash-current-max/`
+`<private-eval-root>/multi-thesis-v1/experiments/pc-v4flash-current-max/`
 
 其中 `scores.yaml` 同时保存汇总与逐项评分；`evidence.yaml` 指向原始 conversation。
 该结果是非盲诊断，不能替代 Codex 与 Paper Copilot 的正式匿名对照实验。

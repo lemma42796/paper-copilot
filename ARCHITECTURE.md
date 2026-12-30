@@ -1,10 +1,7 @@
 # ARCHITECTURE
 
-> Paper Copilot 当前已实现的架构、所有权和硬边界。产品状态见
-> [TASKS.md](TASKS.md)，工程规则见 [AGENTS.md](AGENTS.md)，详细决策见
+> Paper Copilot 当前已实现的架构、所有权和硬边界。工程规则见 [AGENTS.md](AGENTS.md)，详细决策见
 > [docs/design/](docs/design/)；具体接口以代码为准。
-
-更新于 2026-08-10。
 
 ## 按主题读取
 
@@ -43,10 +40,7 @@ Local MCP Server ──────► bounded MCP services ──────�
 | Python Core | Agent、PDF、按需缓存与读取、job、session、恢复、eval 和 observability |
 
 SwiftUI 与 MCP 是协议边界。MCP 工具不是内部 Agent 工具；长任务复用 `chat.jobs`。
-完成报告由 macOS 客户端的 `MarkdownReportView` 在本地解析 Markdown，并用 SwiftMath
-渲染行内与展示 LaTeX；不使用 WebView 或运行时网络。为避免长流中反复解析完整报告，
-模型生成中的活动文本继续使用轻量纯文本，只在任务完成后进入正式 Markdown/数学渲染路径。
-单个公式解析失败时保留原始 LaTeX，不使整份报告失败。
+完成报告由 macOS 本地渲染，支持的语法、流式展示和失败回退见[报告数学排版](docs/design/report_math_rendering.md)。
 
 ## 3. 模块所有权
 
@@ -103,7 +97,7 @@ eval ─► public Agent entrypoint + explicit suite exceptions
 
 违反这些规则是 code review blocker。
 
-## 9. 非目标
+## 5. 非目标
 
 - 多 Agent 协商或分布式执行。
 - 云端多租户、账号、支付、ACL、托管模型或云端论文库。

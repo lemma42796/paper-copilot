@@ -28,6 +28,9 @@ xcuserdata/
 .workbuddy/
 
 # Local-only notes
+/TASKS.md
+/docs/handoff/
+/LOCAL.md
 /docs/interview/
 /docs/stories/
 

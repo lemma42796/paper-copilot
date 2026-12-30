@@ -1,7 +1,7 @@
 model = "deepseek-v4-flash"
 model_provider = "deepseek"
 model_reasoning_effort = "max"
-model_catalog_json = "/Users/a123/.codex-deepseek/models.json"
+# launch.sh supplies model_catalog_json and resolves the MCP paths.
 project_doc_max_bytes = 0
 web_search = "disabled"
 include_collaboration_mode_instructions = false
@@ -40,8 +40,8 @@ include_instructions = false
 enabled = false
 
 [mcp_servers.paper_copilot_library_ablation]
-command = "/Users/a123/code/paper-copilot/.venv/bin/python"
-args = ["/Users/a123/code/paper-copilot/eval/experiments/codex-vs-pc-v4flash/library_mcp.py"]
+command = ".venv/bin/python"
+args = ["eval/experiments/codex-vs-pc-v4flash/library_mcp.py"]
 env_vars = ["PAPER_COPILOT_HOME", "PAPER_COPILOT_PDF_DIR", "CODEX_LIBRARY_ENV_ROOT", "CODEX_LIBRARY_MAX_PAPERS"]
 enabled_tools = ["load_skill", "library_exec", "library_write_stdin"]
 default_tools_approval_mode = "approve"

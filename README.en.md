@@ -199,17 +199,14 @@ Runtime.
 
 ## Installation
 
-[Paper Copilot v0.1.0 Preview 1](https://github.com/lemma42796/paper-copilot/releases/tag/v0.1.0-preview.1)
-is available for Apple Silicon. Download `PaperCopilot-arm64.dmg`, open it, and
+Choose the latest Apple Silicon preview on [GitHub Releases](https://github.com/lemma42796/paper-copilot/releases).
+Download `PaperCopilot-arm64.dmg`, open it, and
 drag Paper Copilot into Applications. This preview is ad-hoc signed and not
 notarized by Apple. If macOS blocks the first launch, try opening the app once,
 then choose **System Settings → Privacy & Security → Open Anyway**.
 
 [Formula OCR v1.1.0](https://github.com/lemma42796/paper-copilot/releases/tag/formula-ocr-v1)
-is published as a separate optional component and can be installed on demand
-from Settings. The public assets, manifest, and checksums for both releases have
-been verified; a fresh app installation and Formula OCR download from GitHub
-Releases have not yet been validated.
+is a separate optional component available on demand in Settings.
 
 ## Run from Source
 
@@ -232,7 +229,7 @@ PaddleX · PP-FormulaNet_plus-M
 ## Documentation
 
 [Architecture](ARCHITECTURE.md) · [Experiments](docs/design/experiment_index.md) ·
-[Formula OCR](docs/design/formula_ocr_optional_component.md) · [Current Tasks](TASKS.md)
+[Formula OCR](docs/design/formula_ocr_optional_component.md)
 
 ## License
 

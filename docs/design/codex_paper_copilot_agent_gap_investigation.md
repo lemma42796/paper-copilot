@@ -1,31 +1,20 @@
 # Codex CLI 与 Paper Copilot 同模型 Agent 差距根因研究
 
-状态：只读根因分析已完成；固定 900 词上限、固定报告标题和模型可见的页面文本专用读取工具已删除；
-已完成禁用 Skill 的 V4 Flash 诊断运行，并补充一次 direct `codex-deepseek CLI +
-deepseek-v4-flash` 诊断；当前实现启用 Skill 的严格成对对照仍缺失
-日期：2026-08-01
-文档职责：定义根因研究的问题、证据、分层方法、停止条件和 Definition of Done；不在
-本阶段设计或实施修复。
+这是针对 2026-07-30 固定基线的根因分析。文中的每轮独立 session、固定报告标题、
+`read_page` 等仅描述当时的系统。实验配置和工作评分见[三方评测](../../eval/experiments/codex-vs-pc-v4pro/experiment.md)。
 
 ## 1. 研究问题
 
-在相同 DeepSeek V4 Pro、相同 14 篇论文、相同连续四轮 Query 下：
-
-| 系统 | Strict | Weighted | Coverage | 墙钟时间 |
-|---|---:|---:|---:|---:|
-| Codex CLI Agent | 74.6% | 81.0% | 90.1% | 约 538 秒 |
-| Paper Copilot Agent | 57.7% | 72.5% | 90.1% | 约 537 秒 |
-
-本研究解释 16.9 个百分点 strict 和 8.5 个百分点 weighted 差距在哪里首次出现、如何
-传播到最终答案，以及哪些差异有源码和 trace 支持。工作评分未经独立复核，只能用于定位
+两套系统使用同一 DeepSeek V4 Pro，对 14 篇论文连续提问四轮。研究追踪 strict 相差 16.9 个百分点、
+weighted 相差 8.5 个百分点的原因，区分源码和 trace 能证明的差异。工作评分未经独立复核，只能用于定位
 候选问题，不能用于显著性或总体能力推断。
 
 ## 2. 固定输入
 
-原始根因对照 slice 不产生新的模型运行。只使用：
+本次只分析已有材料，没有发起新的模型调用。
 
 - Codex CLI + DeepSeek V4 Pro 正式单次四轮原生 JSONL、rollout、配置和 adapter 记录；
-- Paper Copilot conversation `conversation-20260729T141953-65092f325e` 的四个 job、
+- Paper Copilot conversation 的四个 job、
   session、payload 和 trace；
 - Gold revision 2、冻结 Query、语料 manifest 和既有逐项工作评分；
 - Codex 源码 `fe01054a28fa4bd04716d9ceadb410f2443a50ce`；
@@ -115,13 +104,7 @@ deepseek-v4-flash` 诊断；当前实现启用 Skill 的严格成对对照仍缺
 - Codex CLI + DeepSeek V4 Pro：
   `runs/ablation-a-codex-cli-deepseek-v4-pro/formal-single-2026-07-30/`
   下的四轮 JSONL、`native-rollout.jsonl`、`config.toml` 和 `run-metadata.txt`；
-- Paper Copilot：conversation
-  `conversation-20260729T141953-65092f325e` 的 T01、T02、T03、T04 job 分别为
-  `job-20260729T141953-5cc6f588ba`、
-  `job-20260729T142705-4320055097`、
-  `job-20260729T143322-8005eeaac1` 和
-  `job-20260729T143710-7bce601c65`；
-- T03 前另有失败 job `job-20260729T143102-cac4827507`。它因
+- Paper Copilot 的四轮任务记录保存在本地。T03 前另有一次任务因
   `Server disconnected without sending a response` 失败；`chat/jobs.py` 只把
   completed job 纳入 conversation context，因此失败 job 的部分读取没有进入正式 T03；
 - Gold revision 2 与逐项工作评分来自私有实验目录的 `gold/` 和
@@ -168,36 +151,17 @@ Codex 固定提交中，`session/mod.rs::record_conversation_items` 将 conversa
 `reconstruct_rollout` 和 `recovery_base` 达到相同的模型历史保留效果。跨轮工具历史
 丢失因此被排除为本次根因。
 
-### 8.2 补充：direct V4 Flash run 的工具量与计量诊断
+### 8.2 直连 V4 Flash 的计量纠正
 
-补充 run：
+直连 Responses 的四轮 `exec_command` 次数分别为 30、49、37、28，每条都有对应结果。
+仅 T01 两条命令失败，未见恢复、超时或输出截断。该组主要用 `pdftotext` 逐项查询，
+历史 V4 Pro 适配器组则用 Python 与 pdfplumber 批量读取。模型和协议同时改变，无法单独归因。
 
-```text
-/Users/a123/paper-copilot-eval-private/multi-thesis-v1/runs/codex-deepseek-cli-v4-flash/formal-single-20260731T163926Z/
-```
-
-| 项目 | 历史 Codex CLI + V4 Pro | 本次 direct CLI + V4 Flash |
-|---|---:|---:|
-| provider | 本地 `deepseek_v4_adapter` | 直连 `deepseek` Responses API |
-| 原始 native function call | 19（18 `exec_command` + 1 `write_stdin`） | 144 `exec_command` |
-| 主要读取方式 | Python/`pdfplumber` 批量读取 | 细粒度 `pdftotext` 查询 |
-| 模型 | `deepseek-v4-pro` | `deepseek-v4-flash` |
-| reasoning | `max` | trace 为 `max` |
-
-本次 direct run 的 144 次工具调用是真实的：trace 中有 144 个 function call 与 144 个
-对应 result，T01–T04 分别为 30/49/37/28；只有 T01 的 2 个命令失败，没有 recovery、
-timeout 或输出截断。它与历史 adapter run 同时改变了模型、provider wire、基础指令和
-读取环境，因此只能说明 V4 Flash 在当前 direct 工具面上采用了更细碎的检索策略，不能
-把差异归因于 Paper Copilot 的 `library_exec`。
-
-本次 token/费用异常是独立的汇总错误。`turn.completed.usage` 的四个值分别是会话累计
-值，汇总器再次求和后得到 22,519,931 total tokens 和 ¥1.31295844。以最后一轮累计值
-或逐次 `last_token_usage` 增量为准，formal 实际为 10,617,376 total tokens、¥0.54661056；
-该修正尚未写入 runner 实现。
-
-run metadata 记录了 Skill v16 SHA-256，但 native trace 只有 `exec_command`，没有
-`load_skill`、`library_exec` 或 Paper Copilot 论文工具的使用证据。因此该 run 的 Skill
-v16 实际加载状态为 `unverified`，不能用来宣称已完成 Skill v16 的 direct CLI 复现。
+`turn.completed.usage` 为会话累计值。旧汇总器对四轮重复求和，得到
+22,519,931 total tokens 和 ¥1.31295844。按最后一轮累计值或逐次 `last_token_usage` 增量
+计算，实际为 10,617,376 total tokens 和 ¥0.54661056。此处只纠正计量，不证明 runner 已修复。
+该运行还发生了[上下文污染](../../eval/experiments/codex-vs-pc-v4flash/experiment.md)，
+不能作为干净的四轮对照。Skill 版本哈希也不能单独证明实际加载。
 
 ## 9. 三个错误事件的因果链
 
@@ -304,28 +268,13 @@ T03 深页复核
 - 本次 compaction：两边都没有触发；
 - UDA 与 T03 missing 是 Paper Copilot 独有问题：两边都失败。
 
-## 12. 最小消融建议
+## 12. 归因限制与后续实现
 
-未经用户确认不执行。按预期信息增益与改动范围排序：
+单次工作评分不支持显著性结论。固定输出长度和标题已撤下，单独验证其影响可比较
+T04 的逐单元格证据绑定率和答案长度。逐页工具与 Skill 加载的变化同时伴随其他实现变化，
+[禁用 Skill 的诊断](multi_thesis_blind_run_2026_07_30_results.md)不能隔离单一因素。
+严格消融需使用相同提交、模型配置和 Gold revision 2，在全新隔离会话中只改变一个变量。
 
-1. **输出合同消融。** system prompt 的固定 900 词上限和固定报告标题已经删除；
-   Prompt 与 Skill 改为优先用户指定输出形态、按请求字段维护工作清单，并在安全且相关
-   的读取仍可补全关键结论时继续调查。若获确认，只重跑 T04，统计逐关键单元格证据
-   绑定率与答案长度；不同时修改工具或上下文。
-2. **Codex 式文本读取表面消融。** 已删除模型可见的 `read_page`/`read_pages`，改为
-   仅由 `library_exec` 批量搜索和读取带 PDF 页边界的缓存文本；实际命令输出随完整会话
-   历史保留，不另设文本页面登记或最终引用校验。快速验证 45/45 通过；一次禁用 Skill
-   的 V4 Flash 四轮运行达到 71.8% strict、77.5% weighted、87.3% coverage，但它同时
-   相对历史基线改变了 Agent/Runtime/工具表面，不能单独量化文本读取改造的贡献。
-3. **Skill 可见性消融。** 已在实验 runner 中隐藏 `load_skill`、Skill catalog 和强制
-   加载指令，产品实现未删除。该运行中 Skill 调用为 0，但 62 次工具调用并未低于历史
-   V4 Flash；模型自行采用逐论文并行读取。要判断 Skill 对质量与调用数的净影响，仍需
-   在当前同一提交、同一模型配置上运行启用 Skill 的配对组。
-4. **计量口径修复。** 在下一次付费模型运行前，runner 必须使用逐次
-   `last_token_usage` 增量或最终累计 usage，不能把各轮累计 `turn.completed.usage`
-   再次相加；否则 token 和费用比较会被系统性高估。该项是观测修复，不是模型消融。
-
-严格消融必须使用全新隔离会话、同一 Gold revision 2，并分别只改变一个变量。由于
-当前结果是单次工作评分，任何一次改善仍只能作为机制证据，不能宣称统计显著。
-
-研究后的实施记录见[Agent 差距研究后续工程实施记录](agent_gap_followup_implementation_history.md)。
+后续实现按主题查阅[会话恢复](../architecture/session_recovery_and_storage.md)、
+[上下文](context_window_codex_source_mapping.md)、[命令执行](library_exec_codex_source_mapping.md)、
+[工具与 Skill](agent_infrastructure_codex_source_mapping.md)以及[模型协议](../architecture/model_configuration_and_context.md)。

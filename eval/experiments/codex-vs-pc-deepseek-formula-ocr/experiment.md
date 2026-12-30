@@ -23,7 +23,7 @@
 
 ## 冻结论文与目标页
 
-- 论文：`多模态无监督行人重识别算法研究_张耀斌_2024.pdf`
+- 论文：《多模态无监督行人重识别算法研究》（张耀斌，2024）
 - SHA-256：`c5866675d2319815b6462b929d9c5ead27e8abed733aee50665ab9f5e1a3b58b`
 - 目标：PDF 物理第 34 页（正文第 26 页），公式（3-10）和（3-11）
 - 选择理由：两式包含分段函数、条件下标、邻域集合、摄像头约束、条件概率和归一化求和；
@@ -72,7 +72,7 @@ Query 2 的 answer quality 与 Query 1 分开评分。跨会话复用只从 trac
 
 公开评分规则见 [rubric.md](rubric.md)。私有答案标签位于：
 
-`/Users/a123/paper-copilot-eval-private/multi-thesis-v1/experiments/codex-vs-pc-deepseek-formula-ocr/labels.yaml`
+`<private-eval-root>/multi-thesis-v1/experiments/codex-vs-pc-deepseek-formula-ocr/labels.yaml`
 
 每个 query 12 个等权内容项，`correct=1`、`partial=0.5`、`incorrect=0`、`missing=0`；
 分别报告 strict、weighted、completion，不把 Query 1/2 合成一个正式总分。
@@ -103,4 +103,4 @@ Query 1 没有 accept 公式，Query 2 因而再次 OCR；本轮未建立 accept
 
 私有评分与证据索引入口：
 
-`/Users/a123/paper-copilot-eval-private/multi-thesis-v1/experiments/codex-vs-pc-deepseek-formula-ocr/`
+`<private-eval-root>/multi-thesis-v1/experiments/codex-vs-pc-deepseek-formula-ocr/`

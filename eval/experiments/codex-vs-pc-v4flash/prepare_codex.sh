@@ -2,7 +2,7 @@
 set -euo pipefail
 
 script_dir=${0:A:h}
-source_checkout=${1:-/Users/a123/Documents/agent学习/codex}
+source_checkout=${1:-$HOME/Documents/open_source/codex}
 build_root=${2:-/private/tmp/codex-deepseek-library-ablation}
 
 if [[ -e "$build_root" ]]; then

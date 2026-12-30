@@ -1,6 +1,6 @@
 # PDF 字体 Unicode 恢复验证
 
-更新于 2026-08-09。
+样本验证日期为 2026-08-09。
 
 ## 目的与边界
 
@@ -8,7 +8,7 @@
 `PdfTextCache` 中显式乱码信号的变化，不把文本缓存视为公式原文，也不替代原 PDF 的视觉
 或结构化核对。
 
-当前修复版本进入 Poppler extractor fingerprint：
+本次验证的修复版本进入 Poppler extractor fingerprint：
 
 `font_unicode_repair=embedded-cmap-math-symbol-readerex-v3`
 
@@ -16,11 +16,14 @@
 
 - 解析直接数组或指向单元素数组的间接 `DescendantFonts`；
 - 接受 `/CIDToGIDMap /Identity` 或显式 `CIDToGIDMap` 映射流；
-- 映射缺失时，Cambria Math 不处理；Symbol MT 必须由页面实际 GID 与内嵌字形名逐项
-  验证；ReaderEx 还必须满足实际 GID 唯一、空轮廓及码点跨字体独占。
+- Cambria Math 用内嵌字体的 Unicode `cmap` 和 OpenType `MATH` 变体表重建损坏的
+  `ToUnicode`，缺失映射时跳过。Symbol MT 采用 Adobe Symbol 标准编码，缺失映射时只接受
+  `get_texttrace()` 观测到唯一 GID 且内嵌字形名与原私用区码点一致的条目；
+- `B3+SimSun` 的 ReaderEx 控制符还需满足实际 GID 唯一、空轮廓及码点跨字体独占。
 
-ReaderEx 验证码点直接从原始 `pdftotext` 产物删除，不通过临时 CMap 标记重映射，避免
-改变 `-layout` 的普通字符阅读顺序。源码永不修改原 PDF。
+只有重建 `ToUnicode` 才生成临时 PDF。ReaderEx 的已验证码点直接从原始 `pdftotext` 产物删除，
+避免改变 `-layout` 的阅读顺序。公式拼装件和未知字形保留替换字符。修复不修改原 PDF，
+不读取或分发本机 Word/WPS 字体，不做 OCR，也不改变公式缓存格式。
 
 ## 代表样本与整体结果
 
@@ -66,7 +69,7 @@ Ruff、mypy、完整 pytest 或 macOS App 构建。
 “公式准确率 99.993055%”或“公式已全部恢复”。精确转写、算法复现和关键公式核对仍需原
 PDF 视觉证据或按需 Formula OCR。
 
-## 审计与后续验证
+## 审计依据
 
 最终隔离审计目录：
 
@@ -78,10 +81,3 @@ PDF 视觉证据或按需 Formula OCR。
 
 该目录受仓库 `/tmp/` 规则忽略，不属于提交内容；以上关键口径与结论保存在本文，避免依赖
 可清理的本地缓存才能理解结果。
-
-尚未完成：
-
-- 用真实采用显式 `CIDToGIDMap` 映射流的 PDF 做集成验证；
-- 构建 macOS App，验证 PyInstaller 中的 fontTools 和产品缓存路径结果一致；
-- 如需正式公式准确率，冻结视觉 Gold、公式样本边界和评分规则后另做评测，不能从本显式
-  乱码率反推。

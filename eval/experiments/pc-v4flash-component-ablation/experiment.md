@@ -6,7 +6,7 @@
 - Gold: revision 2, T01 only
 - Model: `deepseek-v4-flash`, reasoning effort `max`, text input only
 - Replicates: one per lane, as authorized
-- Batch: `/Users/a123/paper-copilot-eval-private/multi-thesis-v1/runs/pc-component-ablation/20260802T170005Z-single`
+- Batch: `<private-eval-root>/multi-thesis-v1/runs/pc-component-ablation/20260802T170005Z-single`
 - All four jobs completed with `end_turn`; no lane was rerun.
 
 This is a diagnostic component ablation, not a significance test. The claim
@@ -105,4 +105,4 @@ The runner remains beside this record as `run_lane.py`. A lane is launched with:
 
 The private score and evidence-index entry is:
 
-`/Users/a123/paper-copilot-eval-private/multi-thesis-v1/experiments/pc-v4flash-component-ablation/`
+`<private-eval-root>/multi-thesis-v1/experiments/pc-v4flash-component-ablation/`

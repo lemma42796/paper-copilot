@@ -2,17 +2,14 @@
 
 Status: completed single-paper diagnostic  
 UTC start: 2026-08-02T05:08:26Z  
-Session: `019fc0df-966c-7b73-8c70-ab1f78060865`  
 CLI: `codex-cli 0.146.0`  
 Model: `gpt-5.6-sol`, reasoning effort `medium`  
 Provider: `openai`
 
 ## Input isolation
 
-- Source: `多模态无监督行人重识别算法研究_张耀斌_2024.pdf`
 - Experiment filename: `paper.pdf`
 - SHA-256: `c5866675d2319815b6462b929d9c5ead27e8abed733aee50665ab9f5e1a3b58b`
-- Cwd: `/private/tmp/codex-pdf-formula-trace-20260802T050736Z`
 - The cwd contained only the copied PDF and the final answer file.
 - `project_doc_max_bytes=0` disabled project `AGENTS.md` discovery.
 - The session was fresh, but it was launched from the parent Codex task and inherited host-level developer context. It is not an independent-Terminal clean-context baseline.
@@ -65,7 +62,7 @@ It does not demonstrate a text-only formula recovery path. A text-only model suc
 The private `evidence.yaml` index points to the native rollout, rendered page,
 and final answer under the private runs root:
 
-`/Users/a123/paper-copilot-eval-private/multi-thesis-v1/experiments/codex-pdf-formula-reading/`
+`<private-eval-root>/multi-thesis-v1/experiments/codex-pdf-formula-reading/`
 
 - `native-rollout.jsonl`: complete persisted Codex rollout, including the image payload
 - `page-34.png`: the exact page sent to the model

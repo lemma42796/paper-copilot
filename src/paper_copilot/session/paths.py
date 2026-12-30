@@ -6,7 +6,6 @@ from paper_copilot.shared.env import load_env
 
 _ENV_VAR = "PAPER_COPILOT_HOME"
 _PDF_DIR_ENV_VAR = "PAPER_COPILOT_PDF_DIR"
-_LOCAL_DEFAULT_PDF_DIR = Path("/Users/a123/paper-copilot-test-pdfs")
 
 
 def default_root() -> Path:
@@ -27,9 +26,8 @@ def default_pdf_dir() -> Path | None:
     override = os.environ.get(_PDF_DIR_ENV_VAR)
     if override:
         return Path(override).expanduser()
-    if _LOCAL_DEFAULT_PDF_DIR.exists():
-        return _LOCAL_DEFAULT_PDF_DIR
-    return None
+    fallback = Path.home() / "paper-copilot-test-pdfs"
+    return fallback if fallback.is_dir() else None
 
 
 def paper_dir(paper_id: str, root: Path | None = None) -> Path:

@@ -12,18 +12,11 @@ from pathlib import Path
 from typing import Any, Literal, cast
 
 
-REPO = Path("/Users/a123/code/paper-copilot")
-EVAL_ROOT = Path("/Users/a123/paper-copilot-eval-private/multi-thesis-v1")
-PDF_DIR = Path("/Users/a123/paper-copilot-test-pdfs/硕士学位论文")
+REPO = Path(__file__).resolve().parents[3]
+EVAL_ROOT = Path.home() / "paper-copilot-eval-private" / "multi-thesis-v1"
+PDF_DIR = Path.home() / "paper-copilot-test-pdfs" / "硕士学位论文"
 QUERY_FILE = EVAL_ROOT / "queries.md"
-PRIVATE_CONFIG = Path("/Users/a123/.codex-deepseek/config.toml")
-CODEX_C_ROLLOUT = Path(
-    "/Users/a123/paper-copilot-eval-private/multi-thesis-v1/runs/"
-    "codex-v4flash-responses-library-c-query1/"
-    "20260801T161359Z-lane-c-671ee6bf-e2a7-4d2b-b9c2-829b7869a598/"
-    "codex-home/sessions/2026/08/02/"
-    "rollout-2026-08-02T00-14-01-019fbe1a-954c-7b81-8f78-a32cc6b50845.jsonl"
-)
+PRIVATE_CONFIG = Path.home() / ".codex-deepseek" / "config.toml"
 
 Lane = Literal["p0", "p1", "p2", "p3"]
 
@@ -79,7 +72,15 @@ def _configure_provider() -> None:
 
 
 def _codex_base_instructions() -> str:
-    with CODEX_C_ROLLOUT.open(encoding="utf-8") as handle:
+    # Require exactly one match for the frozen run, never the latest session.
+    runs = EVAL_ROOT / "runs" / "codex-v4flash-responses-library-c-query1"
+    matches = list(runs.glob(
+        "20260801T161359Z-lane-c-*/codex-home/sessions/2026/08/02/"
+        "rollout-2026-08-02T00-14-01-*.jsonl"
+    ))
+    if len(matches) != 1:
+        raise RuntimeError(f"Expected one frozen lane C rollout, found {len(matches)}")
+    with matches[0].open(encoding="utf-8") as handle:
         first = json.loads(handle.readline())
     text = first["payload"]["base_instructions"]["text"]
     if not isinstance(text, str) or not text:

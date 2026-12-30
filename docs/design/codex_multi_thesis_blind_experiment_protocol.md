@@ -21,7 +21,7 @@
 论文目录：
 
 ```text
-/Users/a123/paper-copilot-test-pdfs/硕士学位论文
+<test-corpus>
 ```
 
 语料包含 14 篇 PDF，共 1169 页。运行前冻结：
@@ -41,7 +41,7 @@
 私有实验目录：
 
 ```text
-/Users/a123/paper-copilot-eval-private/multi-thesis-v1/
+<private-eval-root>/multi-thesis-v1/
 ├── corpus_manifest.json
 ├── queries.md
 ├── gold/

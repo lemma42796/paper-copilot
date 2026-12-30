@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ $# -ne 2 ]]; then
-  print -u2 "usage: $0 <b|c> <persistent-runs-root>"
+  print -u2 "usage: $0 <b|c|e> <persistent-runs-root>"
   exit 2
 fi
 
@@ -40,10 +40,23 @@ workspace="$run_root/workspace"
 library_environment="$run_root/library-environment"
 model_catalog="$codex_home/models.json"
 mkdir -p "$codex_home" "$workspace" "$library_environment"
-cp "$script_dir/config-$lane.toml" "$codex_home/config.toml"
-"/Users/a123/code/paper-copilot/.venv/bin/python" \
+repo_root=${script_dir:h:h:h}
+python_bin="$repo_root/.venv/bin/python"
+"$python_bin" - "$script_dir/config-$lane.toml" "$codex_home/config.toml" "$repo_root" <<'PYTHON'
+import json
+import sys
+from pathlib import Path
+
+source, destination, repo = map(Path, sys.argv[1:])
+# Codex starts in the isolated workspace. Resolve repository paths before launch.
+config = source.read_text(encoding="utf-8")
+for path in (".venv/bin/python", source.parent.relative_to(repo) / "library_mcp.py"):
+    config = config.replace(json.dumps(str(path)), json.dumps(str(repo / path), ensure_ascii=False))
+destination.write_text(config, encoding="utf-8")
+PYTHON
+"$python_bin" \
   "$script_dir/prepare_model_catalog.py" \
-  "/Users/a123/.codex-deepseek/models.json" \
+  "$HOME/.codex-deepseek/models.json" \
   "$model_catalog"
 
 export CODEX_DEEPSEEK_LIBRARY_ABLATION=1

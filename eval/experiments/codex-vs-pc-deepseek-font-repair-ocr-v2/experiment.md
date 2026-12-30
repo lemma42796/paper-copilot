@@ -32,7 +32,7 @@
 
 正确答案和原子标签只位于私有目录：
 
-`/Users/a123/paper-copilot-eval-private/multi-thesis-v1/experiments/codex-vs-pc-deepseek-font-repair-ocr-v2/labels.yaml`
+`<private-eval-root>/multi-thesis-v1/experiments/codex-vs-pc-deepseek-font-repair-ocr-v2/labels.yaml`
 
 ## 运行协议
 
@@ -108,4 +108,4 @@ Codex CLI 的 Q1–Q3 已完成正式评分：Q1 为 6 correct、4 partial、2 i
 
 私有评分与证据索引入口：
 
-`/Users/a123/paper-copilot-eval-private/multi-thesis-v1/experiments/codex-vs-pc-deepseek-font-repair-ocr-v2/`
+`<private-eval-root>/multi-thesis-v1/experiments/codex-vs-pc-deepseek-font-repair-ocr-v2/`

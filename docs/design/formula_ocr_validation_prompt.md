@@ -4,8 +4,8 @@
 
 ## 使用边界
 
-本提示词用于验证主动坐标探索式公式 OCR，并保留为后续回归的冻结输入。该提示词已经用于
-真实定位与识别；后续 v4 验收另行完成了 `accept`、overlay 页面回读和新会话零 OCR 复用。
+本提示词用于验证主动坐标探索式公式 OCR，并保留为后续回归的冻结输入。运行证据见
+[定位与缓存验证](formula_ocr_localization_cache_validation.md)。
 
 提示词本身保持为自然的论文核对请求，不向执行模型说明评测目的、预期页码、正确公式
 结构或判定标准，避免把待验证结论泄露给被测流程。首轮只执行 `recognize`，不调用
@@ -57,7 +57,4 @@
 应单独设计受控的裁剪图产物持久化机制，不能靠提示词保证。
 
 收到首轮结果后，先人工核对定位、裁剪边界和原始 LaTeX，再决定是否执行 `accept`。
-`accept` 不替换 `layout.txt`：Runtime 重新验证 PDF 哈希，将页码、明确 `region`、
-`formula_ref`、LaTeX、模型与证据哈希写入新 revision 的 `formulas.jsonl`，随后原子发布
-`current`。验收应确认原 `layout.txt` 哈希保持不变，页面读取和搜索只把已接受公式作为
-`verified=false` 的独立 overlay 附加，并在新会话中无需再次 OCR 即可复用。
+后续写入与跨会话复用按[公式 OCR 工具和缓存契约](formula_ocr_tool_cache_contract.md)复核。

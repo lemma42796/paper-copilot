@@ -1,7 +1,7 @@
 name: text_embedding_v4_seed_retrieval
 created_at: 2026-05-19
 labeler: codex_manual
-pdf_dir: /Users/a123/paper-copilot-test-pdfs
+pdf_dir: ~/paper-copilot-test-pdfs
 index:
   embedding_model: text-embedding-v4
   embedding_dim: 1024

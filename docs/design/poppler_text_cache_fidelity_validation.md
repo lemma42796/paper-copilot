@@ -2,6 +2,9 @@
 
 ## 已完成的运行时验证
 
+工具系统 v2 初期的缓存基准覆盖 14 篇、1,169 页。首次生成耗时 4.211 秒，二次读取全部命中，
+耗时 83 ms。数据来自历史构建，仅供追溯。
+
 未打包的本机 Poppler adapter 已验证：
 
 - 首次查询为 cache miss；
@@ -32,24 +35,11 @@
 一篇代表性 PDF 的原页/缓存对照即可证明机制缺陷；只有要估计发生率、受影响论文比例或
 回归覆盖时才需要全量扫描。
 
-因此当前证据层级为：
+仅改为 Markdown 或直接替换损坏字符无法恢复缺失的二维结构。PDF 通常只保存字形和坐标，
+识别器也可能返回语法正确但数学含义错误的公式。使用证据时遵循
+[页面证据边界](../architecture/research_agent_tools_and_page_evidence.md)。
 
-1. `layout.txt` 按模型实际需要生成，承担普通正文搜索和物理页定位；
-2. 原始 PDF 是公式、复杂表格和视觉布局的权威来源；
-3. 图像输入模型可通过 `inspect_page` 检查原页；纯文本（text-only）模型在任务确实依赖
-   公式级准确性时，可通过 `query_page_geometry` 主动定位明确 `region`，再调用
-   `recognize_formula`，但 OCR 结果仍不是真值；
-4. 不能只把 TXT 改名为 Markdown，也不能把损坏字符直接替换成 LaTeX。PDF 通常只保存
-   字形和坐标而非源 LaTeX；识别器还可能生成“语法合法但数学含义错误”的公式。
-
-当前 `layout.txt` 保留正文和来源映射（provenance）。缓存只对包含损坏字符且没有中英正文
-的连续行记录弱定位提示，不生成可执行裁剪框或替换目标。`recognize_formula` 只返回进程内
-候选，不修改缓存；模型显式接受后，Runtime 把 LaTeX、原 PDF 页、明确 `region`、
-`formula_ref`、OCR 模型与证据哈希写入新 revision 的 `formulas.jsonl`，原样复制
-`layout.txt`，再原子发布 `current`。页面读取和搜索将已接受公式作为 `verified=false` 的
-独立 overlay 附加。复杂表格恢复和无法建立可靠 region 的公式仍没有强制识别路径。
-
-### Codex 源码对照
+## Codex 源码对照
 
 在 Codex 源码 `6751b54cae32b23786001e2414d749a9916201e1` 中：
 
@@ -57,9 +47,9 @@
   mention，没有 PDF 输入类型；
 - `codex-rs/core/src/tools/handlers/view_image.rs` 只读取本地图像，并在模型不支持
   `InputModality::Image` 时直接返回不支持错误；
-- 当前 Codex PDF Skill 建议先用 `pdftoppm` 把 PDF 页面渲染成 PNG，再交给图像模型
+- 该版本的 Codex PDF Skill 建议先用 `pdftoppm` 把 PDF 页面渲染成 PNG，再交给图像模型
   视觉检查；`pdfplumber`/`pypdf` 只用于文本提取和快速检查，并明确不能承担布局保真。
 
 因此 Codex 核心（core）没有内建通用的 Mathpix/Nougat/Marker 式公式转 LaTeX 工具。
 它的一般高保真路径是“PDF 页面渲染为图像 -> `view_image` -> 支持图像输入的模型”，
-这条路径对当前纯文本 V4 Flash 不可用。
+这条路径对当次受测的纯文本 V4 Flash 不可用。

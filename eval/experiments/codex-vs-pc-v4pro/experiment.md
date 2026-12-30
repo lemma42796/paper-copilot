@@ -106,7 +106,6 @@ T03 正确拆分项莘泽论文：LIF-ClipReid 纳入，轨迹补全和可视化
 
 ### Paper Copilot + DeepSeek V4 Pro
 
-- conversation：`conversation-20260729T141953-65092f325e`；
 - 四轮 job 均正常 `end_turn`；
 - 18 次 `library_exec`、57 次 `read_page`，权威 trace 中全部完成；
 - 42 次模型调用；
@@ -148,4 +147,4 @@ Paper Copilot Agent loop。
 
 统一私有入口中的 `scores.yaml` 保存当前评分，`evidence.yaml` 指向原始运行：
 
-`/Users/a123/paper-copilot-eval-private/multi-thesis-v1/experiments/codex-vs-pc-v4pro/`
+`<private-eval-root>/multi-thesis-v1/experiments/codex-vs-pc-v4pro/`

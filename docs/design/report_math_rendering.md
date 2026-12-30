@@ -1,6 +1,6 @@
 # macOS 完成报告的数学排版
 
-- Swift Package 依赖锁定 SwiftMath `1.7.3`，只在本地通过 AppKit/CoreText 排版，不使用
+- 通过 Swift Package 引入 SwiftMath，只在本地通过 AppKit/CoreText 排版，不使用
   WebView 或运行时联网；
 - `MarkdownReportView` 将 `latex`、`tex`、`math` fenced code block，以及 `$$...$$`、
   `\[...\]` 和完整 `\begin{...}...\end{...}` 识别为展示公式；

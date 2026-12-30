@@ -7,7 +7,7 @@ files and private labels/results remain separated:
   protocol patches, and an `experiment.md` entry. Do not store labels, raw
   answers, credentials, or private run artifacts here.
 - Private
-  `/Users/a123/paper-copilot-eval-private/multi-thesis-v1/experiments/<name>/`:
+  `<private-eval-root>/multi-thesis-v1/experiments/<name>/`:
   `experiment.md`, `queries.md`, private `labels.yaml`, rubric and metric
   definitions, one current `scores.yaml`, and `evidence.yaml`.
 - Store aggregate and item-level adjudication together in `scores.yaml`; do not
