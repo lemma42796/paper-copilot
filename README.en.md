@@ -42,7 +42,7 @@ that experiment and cannot be attributed to any one component in isolation.
 
 ![Python](https://img.shields.io/badge/Python-3.12+-blue)
 ![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-black)
-![License](https://img.shields.io/badge/License-Apache--2.0-green)
+![License](https://img.shields.io/badge/License-AGPL--3.0--only-green)
 
 [简体中文](README.md) | English
 
@@ -233,8 +233,4 @@ PaddleX · PP-FormulaNet_plus-M
 
 ## License
 
-Original Paper Copilot code in this version is licensed under the
-[Apache License 2.0](LICENSE); see [NOTICE](NOTICE) for attribution. Third-party
-components remain subject to their respective licenses. Versions previously
-released under MIT remain available under the MIT license that accompanied
-them.
+Original Paper Copilot code in this version is licensed under [AGPL-3.0-only](LICENSE). See [NOTICE](NOTICE) for attribution. Third-party components retain their own licenses. Earlier MIT and Apache-2.0 releases retain their original licenses.

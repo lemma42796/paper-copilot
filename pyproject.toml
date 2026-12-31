@@ -7,7 +7,7 @@ name = "paper-copilot"
 version = "0.0.0"
 description = "Personal paper reading copilot (local-first)."
 readme = "README.md"
-license = "Apache-2.0"
+license = "AGPL-3.0-only"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.12"
 dependencies = [
